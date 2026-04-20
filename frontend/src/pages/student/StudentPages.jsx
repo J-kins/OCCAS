@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 
 function getToken() {
   return localStorage.getItem('occas_token') || '';
@@ -32,15 +32,29 @@ function StatusBadge({ status }) {
 }
 
 function StudentNav() {
+  const navCls = ({ isActive }) =>
+    isActive ? 'occas-nav-link occas-nav-link--active' : 'occas-nav-link';
   return (
-    <div className="student-nav tabs">
-      <Link to="/student/dashboard">Home</Link>
-      <Link to="/student/book">Book</Link>
-      <Link to="/student/appointments">History</Link>
-      <Link to="/student/health-record">Record</Link>
-      <Link to="/student/clinic-info">Clinic</Link>
-      <Link to="/student/notifications">Alerts</Link>
-    </div>
+    <nav className="student-nav occas-nav" aria-label="Student">
+      <NavLink to="/student/dashboard" className={navCls} end>
+        Home
+      </NavLink>
+      <NavLink to="/student/book" className={navCls}>
+        Book
+      </NavLink>
+      <NavLink to="/student/appointments" className={navCls}>
+        History
+      </NavLink>
+      <NavLink to="/student/health-record" className={navCls}>
+        Record
+      </NavLink>
+      <NavLink to="/student/clinic-info" className={navCls}>
+        Clinic
+      </NavLink>
+      <NavLink to="/student/notifications" className={navCls}>
+        Alerts
+      </NavLink>
+    </nav>
   );
 }
 
@@ -62,9 +76,9 @@ export function StudentDashboard() {
   const nurseAvailable = (slots || []).some((s) => s.nurse_availability === 'Available');
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <h2>Student Dashboard</h2>
+      <h2 className="occas-page-title">Student Dashboard</h2>
       <section className="profile-hero">
         <div>
           <small>Hello Student</small>
@@ -167,9 +181,9 @@ export function BookAppointment() {
   };
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <h2>Book Appointment</h2>
+      <h2 className="occas-page-title">Book Appointment</h2>
       <div className="wizard-steps"><span className={step >= 1 ? 'active' : ''}>Step 1: Select Date</span><span className={step >= 2 ? 'active' : ''}>Step 2: Select Time Slot</span><span className={step >= 3 ? 'active' : ''}>Step 3: Confirm Booking</span></div>
 
       {!groupedDates.length && <div className="form-banner error">No appointment slots are available yet. Contact administrator to configure slots.</div>}
@@ -239,9 +253,9 @@ export function MyAppointments() {
   };
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <h2>My Appointments</h2>
+      <h2 className="occas-page-title">My Appointments</h2>
       {!!error && <div className="form-banner error">{error}</div>}
       <div className="tabs"><button type="button" className={tab === 'upcoming' ? 'tab-active' : ''} onClick={() => setTab('upcoming')}>Upcoming</button><button type="button" className={tab === 'past' ? 'tab-active' : ''} onClick={() => setTab('past')}>Past</button><button type="button" className={tab === 'cancelled' ? 'tab-active' : ''} onClick={() => setTab('cancelled')}>Cancelled</button></div>
       {tab === 'upcoming' && <table className="table"><thead><tr><th>Booking Ref</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody>{(data.upcoming || []).map((a) => <tr key={a.id}><td>{a.id}</td><td>{a.slot_date}</td><td>{a.start_time} - {a.end_time}</td><td>{a.reason_for_visit}</td><td><StatusBadge status={a.status} /></td><td><button type="button" onClick={() => cancel(a.id)}>Cancel</button></td></tr>)}</tbody></table>}
@@ -263,9 +277,9 @@ export function ConsultationNotes() {
   }, [id]);
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <h2>Consultation Notes</h2>
+      <h2 className="occas-page-title">Consultation Notes</h2>
       {!note ? (
         <p>No notes available for this appointment yet.</p>
       ) : (
@@ -291,9 +305,9 @@ export function HealthRecord() {
   const p = payload.profile;
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <h2>My Health Record</h2>
+      <h2 className="occas-page-title">My Health Record</h2>
       <section className="panel"><h3>Personal Medical Profile</h3><p><strong>Blood Group:</strong> {p?.blood_group || '-'}</p><p><strong>Known Allergies:</strong> {p?.known_allergies || '-'}</p><p><strong>Chronic Conditions:</strong> {p?.chronic_conditions || '-'}</p><p><strong>Record Created:</strong> {p?.created_at || '-'}</p><p><strong>Last Updated:</strong> {p?.updated_at || '-'}</p></section>
       <section className="panel"><h3>Consultation History</h3><ul className="history-list">{(payload.consultations || []).map((c) => <li key={c.id}><Link to={`/student/appointments/${c.appointment_ref}/notes`}>{c.slot_date} · {c.diagnosis || 'No diagnosis'} · Follow-up {c.follow_up_required ? 'required' : 'not required'}</Link></li>)}</ul></section>
     </div>
@@ -314,9 +328,9 @@ export function ClinicInfo() {
   const nurseAvailable = (slots || []).some((s) => s.nurse_availability === 'Available');
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <h2>Clinic Information</h2>
+      <h2 className="occas-page-title">Clinic Information</h2>
       <section className="panel"><p><strong>Clinic Name:</strong> MUST Campus Clinic</p><p><strong>Location:</strong> Inside MUST campus</p><p><strong>Operating Hours:</strong> Monday-Friday 8:00am-5:00pm</p><p><strong>Current Nurse Availability:</strong> <span className={`badge ${nurseAvailable ? 'green' : ''}`}>{nurseAvailable ? 'Available' : 'Unavailable'}</span></p></section>
       <section className="panel"><h3>Services Offered</h3><ul><li>General consultation</li><li>Triage and referrals</li><li>Medication dispensing</li></ul></section>
       <section className="panel"><h3>Medication Availability</h3><table className="table"><thead><tr><th>Medication Name</th><th>Available</th></tr></thead><tbody>{(medications || []).map((m) => <tr key={m.id}><td>{m.name}</td><td><StatusBadge status={m.is_available ? 'Completed' : 'No-Show'} /></td></tr>)}</tbody></table></section>
@@ -343,9 +357,12 @@ export function Notifications() {
   };
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--student">
       <StudentNav />
-      <div className="panel-head"><h2>Notifications</h2><button type="button" onClick={markAllRead}>Mark all as read</button></div>
+      <div className="panel-head">
+        <h2 className="occas-page-title occas-page-title--inline">Notifications</h2>
+        <button type="button" onClick={markAllRead}>Mark all as read</button>
+      </div>
       {!!error && <div className="form-banner error">{error}</div>}
       <table className="table"><thead><tr><th>Channel</th><th>Type</th><th>Message</th><th>Sent At</th><th>Delivery</th></tr></thead><tbody>{(notifications.data || []).map((n) => <tr key={n.id} className={!n.is_read ? 'row-unread' : ''}><td>{n.channel}</td><td>{n.type}</td><td>{n.appointment_id ? `Appointment ${n.appointment_id}` : 'Notification'}</td><td>{n.sent_at}</td><td><StatusBadge status={n.delivery_status} /></td></tr>)}</tbody></table>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useParams } from 'react-router-dom';
 
 async function api(path, options = {}) {
   const token = localStorage.getItem('occas_token');
@@ -27,17 +27,27 @@ async function api(path, options = {}) {
 
 function NurseNav() {
   const navigate = useNavigate();
+  const navCls = ({ isActive }) =>
+    isActive ? 'occas-nav-link occas-nav-link--active' : 'occas-nav-link';
   const logout = () => {
     localStorage.removeItem('occas_token');
     navigate('/nurse/login');
   };
 
   return (
-    <nav className="student-nav">
-      <Link to="/nurse/dashboard">Dashboard</Link>
-      <Link to="/nurse/schedule">Today&apos;s Schedule</Link>
-      <Link to="/nurse/medications">Medication Register</Link>
-      <Link to="/nurse/availability">Update Availability</Link>
+    <nav className="student-nav occas-nav" aria-label="Nurse">
+      <NavLink to="/nurse/dashboard" className={navCls} end>
+        Dashboard
+      </NavLink>
+      <NavLink to="/nurse/schedule" className={navCls}>
+        Today&apos;s Schedule
+      </NavLink>
+      <NavLink to="/nurse/medications" className={navCls}>
+        Medication Register
+      </NavLink>
+      <NavLink to="/nurse/availability" className={navCls}>
+        Update Availability
+      </NavLink>
       <button type="button" onClick={logout}>Logout</button>
     </nav>
   );
@@ -214,9 +224,9 @@ export function NurseDashboard() {
   }, [today]);
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--nurse">
       <NurseNav />
-      <h2>Nurse Dashboard</h2>
+      <h2 className="occas-page-title">Nurse Dashboard</h2>
       {!!error && <div className="form-banner error">{error}</div>}
       <section className="panel">
         <h3>Today&apos;s Schedule</h3>
@@ -257,9 +267,9 @@ export function NurseSchedule() {
   }, [date]);
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--nurse">
       <NurseNav />
-      <h2>Daily Schedule</h2>
+      <h2 className="occas-page-title">Daily Schedule</h2>
       {!!error && <div className="form-banner error">{error}</div>}
       <label>Date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <section className="panel">
@@ -320,16 +330,16 @@ export function TriageEntry() {
   };
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--nurse">
       <NurseNav />
-      <h2>Triage Entry</h2>
+      <h2 className="occas-page-title">Triage Entry</h2>
       {!!error && <div className="form-banner error">{error}</div>}
       {!!success && <div className="form-banner success">{success}</div>}
       <form className="auth-form panel" onSubmit={submit}>
         <label>Temperature (deg C)<input value={form.temperature} onChange={(e) => setForm((p) => ({ ...p, temperature: e.target.value }))} /></label>
         <label>Blood Pressure<input value={form.blood_pressure} onChange={(e) => setForm((p) => ({ ...p, blood_pressure: e.target.value }))} placeholder="120/80" /></label>
         <label>Weight (kg)<input value={form.weight} onChange={(e) => setForm((p) => ({ ...p, weight: e.target.value }))} /></label>
-        <button type="submit" disabled={loading}>{loading ? 'Saving...' : 'Save Triage Data'}</button>
+        <button type="submit" className="auth-primary" disabled={loading}>{loading ? 'Saving...' : 'Save Triage Data'}</button>
       </form>
     </div>
   );
@@ -378,13 +388,13 @@ export function MedicationRegister() {
   };
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--nurse">
       <NurseNav />
-      <h2>Medication Register</h2>
+      <h2 className="occas-page-title">Medication Register</h2>
       {!!error && <div className="form-banner error">{error}</div>}
       <form className="auth-form panel" onSubmit={addMedication}>
         <label>Medication Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <button type="submit">Add Medication</button>
+        <button type="submit" className="auth-primary">Add Medication</button>
       </form>
       <section className="panel">
         <table className="table">
@@ -428,9 +438,9 @@ export function UpdateAvailability() {
   };
 
   return (
-    <div className="container student-shell">
+    <div className="container student-shell occas-views occas-views--nurse">
       <NurseNav />
-      <h2>Update Availability</h2>
+      <h2 className="occas-page-title">Update Availability</h2>
       {!!error && <div className="form-banner error">{error}</div>}
       {!!message && <div className="form-banner success">{message}</div>}
       <section className="panel">
@@ -438,7 +448,7 @@ export function UpdateAvailability() {
         <label><input type="radio" checked={availability_status === 'Available'} onChange={() => setAvailabilityStatus('Available')} /> Available</label>
         <label><input type="radio" checked={availability_status === 'Unavailable'} onChange={() => setAvailabilityStatus('Unavailable')} /> Unavailable</label>
         <label><input type="radio" checked={availability_status === 'On Leave'} onChange={() => setAvailabilityStatus('On Leave')} /> On Leave</label>
-        <button type="button" onClick={save} disabled={loading}>{loading ? 'Saving...' : 'Save'}</button>
+        <button type="button" className="auth-primary" onClick={save} disabled={loading}>{loading ? 'Saving...' : 'Save'}</button>
       </section>
     </div>
   );
