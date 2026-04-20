@@ -1,0 +1,11 @@
+.DS_Store
+
+# Local environment values (never commit)
+.env
+.env/
+backend/.env
+frontend/.env
+
+# Local runtime artifacts
+orchestrator/orchestrator
+*.log
